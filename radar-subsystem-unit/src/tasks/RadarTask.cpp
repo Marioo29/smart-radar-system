@@ -57,9 +57,15 @@ void RadarTask::tick() {
 
     // misuro distanza prima di passare al prossimo settore
     if (currentSector >= 0) {
-        distances[currentSector] = sonar.getDistance();
-    }
+        float distance = sonar.getDistance();
 
+        // Save the measurement
+        distances[currentSector] = distance;
+
+        // Share the measurement with ControlTask
+        inputs.objectDetected = (distance != NO_OBJ_DETECTED);
+        inputs.distance = distance;
+    }
     int nextSector = currentSector + direction;
 
     // Reverse direction at  boundaries
