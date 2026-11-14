@@ -14,6 +14,12 @@ private:
     RadarInputs& inputs;
     bool positioned;
 
+    static constexpr int N_SECTORS = 9;
+    static constexpr unsigned long SCAN_INTERVAL = 400;
+    int currentSector;
+    int direction;
+    unsigned long lastMoveTime;
+
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
               RadarFSM& fsm, RadarInputs& inputs);

@@ -1,10 +1,12 @@
 
 #include "RadarTask.h"
+#include <Arduino.h>
 
 RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
                      RadarFSM& fsm, RadarInputs& inputs)
     : motor(motor), sonar(sonar), fsm(fsm), inputs(inputs),
-      positioned(false) {
+      positioned(false), currentSector(-1),
+      direction(1), lastMoveTime(0) {
 }
 
 void RadarTask::tick() {
@@ -14,23 +16,50 @@ void RadarTask::tick() {
         if (motor.isOn()) {
             motor.off();
         }
+
         positioned = false;
         return;
     }
 
     if (state == RadarState::ALARM) {
-        // tbc..
+        // Manual control will be added later
         positioned = false;
         return;
     }
 
-    // WORKING or PRE_ALARM
+    // Initial positioning at 0 degrees
     if (!positioned) {
         if (!motor.isOn()) {
             motor.on();
         }
 
-        motor.setPosition(10);
+        motor.setPosition(0);
+
+        currentSector = -1;
+        direction = 1;
+        lastMoveTime = millis();
         positioned = true;
+        return;
     }
+
+    // Wait before moving to the next sector
+    if (millis() - lastMoveTime < SCAN_INTERVAL) {
+        return;
+    }
+
+    int nextSector = currentSector + direction;
+
+    // Reverse direction at the boundaries
+    if (nextSector >= N_SECTORS || nextSector < 0) {
+        direction = -direction;
+        nextSector = currentSector + direction;
+    }
+
+    currentSector = nextSector;
+
+    // Move to the centre of the sector
+    int angle = 10 + currentSector * 20;
+    motor.setPosition(angle);
+
+    lastMoveTime = millis();
 }
