@@ -20,6 +20,7 @@ private:
     int direction;
     unsigned long lastMoveTime;
     float distances[N_SECTORS];
+    bool nearbySeen;
 
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,

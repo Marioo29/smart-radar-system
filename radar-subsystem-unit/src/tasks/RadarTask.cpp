@@ -5,7 +5,8 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
                      RadarFSM& fsm, RadarInputs& inputs)
     : motor(motor), sonar(sonar), fsm(fsm), inputs(inputs),
       positioned(false), currentSector(-1),
-      direction(1), lastMoveTime(0) {
+      direction(1), lastMoveTime(0),
+        nearbySeen(false) {
     for (int i = 0; i < N_SECTORS; i++) {
         distances[i] = NO_OBJ_DETECTED;
     }
@@ -59,17 +60,26 @@ void RadarTask::tick() {
     if (currentSector >= 0) {
         float distance = sonar.getDistance();
 
-        // Save the measurement
         distances[currentSector] = distance;
-
-        // Share the measurement with ControlTask
         inputs.objectDetected = (distance != NO_OBJ_DETECTED);
         inputs.distance = distance;
+
+        if (inputs.objectDetected && distance <= 0.40f) {
+            nearbySeen = true;
+        }
     }
+
     int nextSector = currentSector + direction;
 
-    // Reverse direction at  boundaries
     if (nextSector >= N_SECTORS || nextSector < 0) {
+
+        // a full sweep has been completed
+        inputs.scanCompleted = true;
+        inputs.nearbyObjectSeen = nearbySeen;
+
+        //next sweep:
+        nearbySeen = false;
+
         direction = -direction;
         nextSector = currentSector + direction;
     }
