@@ -2,35 +2,63 @@
 #include <Arduino.h>
 
 RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
+                     Potentiometer& potentiometer,
                      RadarFSM& fsm, RadarInputs& inputs)
-    : motor(motor), sonar(sonar), fsm(fsm), inputs(inputs),
-      positioned(false), currentSector(-1),
-      direction(1), lastMoveTime(0),
-        nearbySeen(false) {
+    : motor(motor),
+      sonar(sonar),
+      potentiometer(potentiometer),
+      fsm(fsm),
+      inputs(inputs),
+      positioned(false),
+      currentSector(-1),
+      direction(1),
+      lastMoveTime(0),
+      nearbySeen(false) {
+
     for (int i = 0; i < N_SECTORS; i++) {
         distances[i] = NO_OBJ_DETECTED;
     }
 }
 
+float RadarTask::getSectorDistance(int index) const {
+    if (index < 0 || index >= N_SECTORS) {
+        return NO_OBJ_DETECTED;
+    }
+
+    return distances[index];
+}
+
 void RadarTask::tick() {
     RadarState state = fsm.getState();
 
+    // IDLE: disable the servo
     if (state == RadarState::IDLE) {
         if (motor.isOn()) {
             motor.off();
         }
 
         positioned = false;
+        nearbySeen = false;
         return;
     }
 
+    // ALARM: manual servo control
     if (state == RadarState::ALARM) {
-        // tbc
+        if (!motor.isOn()) {
+            motor.on();
+        }
+
+        int value = potentiometer.readValue();
+        int angle = map(value, 0, 1023, 0, 180);
+
+        motor.setPosition(angle);
+
         positioned = false;
+        nearbySeen = false;
         return;
     }
 
-    // Initial positioning at 0 degrees
+    // WORKING / PRE_ALARM: initial positioning
     if (!positioned) {
         if (!motor.isOn()) {
             motor.on();
@@ -41,11 +69,11 @@ void RadarTask::tick() {
         currentSector = -1;
         direction = 1;
         lastMoveTime = millis();
+        nearbySeen = false;
         positioned = true;
         return;
     }
 
-    // select scanning interval by current state
     unsigned long scanInterval =
         (state == RadarState::PRE_ALARM)
             ? PRE_ALARM_INTERVAL
@@ -56,28 +84,30 @@ void RadarTask::tick() {
         return;
     }
 
-    // misuro distanza prima di passare al prossimo settore
+    // Measure distance in the current sector
     if (currentSector >= 0) {
         float distance = sonar.getDistance();
 
         distances[currentSector] = distance;
+
         inputs.objectDetected = (distance != NO_OBJ_DETECTED);
         inputs.distance = distance;
 
+        // Check for nearby objects
         if (inputs.objectDetected && distance <= 0.40f) {
             nearbySeen = true;
         }
     }
 
+    // Calculate the next sector
     int nextSector = currentSector + direction;
 
+    // Reverse direction at the boundaries
     if (nextSector >= N_SECTORS || nextSector < 0) {
 
-        // a full sweep has been completed
         inputs.scanCompleted = true;
         inputs.nearbyObjectSeen = nearbySeen;
 
-        //next sweep:
         nearbySeen = false;
 
         direction = -direction;
@@ -86,17 +116,9 @@ void RadarTask::tick() {
 
     currentSector = nextSector;
 
-    // Move to the centre of the sector
+    // Move servo to the centre of the next sector
     int angle = 10 + currentSector * 20;
     motor.setPosition(angle);
 
     lastMoveTime = millis();
-}
-
-float RadarTask::getSectorDistance(int index) const {
-    if (index < 0 || index >= N_SECTORS) {
-        return NO_OBJ_DETECTED;
-    }
-
-    return distances[index];
 }
