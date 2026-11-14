@@ -49,6 +49,11 @@ void RadarTask::tick() {
         return;
     }
 
+    // misuro distanza prima di passare al prossimo settore
+    if (currentSector >= 0) {
+        distances[currentSector] = sonar.getDistance();
+    }
+
     int nextSector = currentSector + direction;
 
     // Reverse direction at  boundaries
@@ -64,4 +69,12 @@ void RadarTask::tick() {
     motor.setPosition(angle);
 
     lastMoveTime = millis();
+}
+
+float RadarTask::getSectorDistance(int index) const {
+    if (index < 0 || index >= N_SECTORS) {
+        return NO_OBJ_DETECTED;
+    }
+
+    return distances[index];
 }
