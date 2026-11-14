@@ -12,6 +12,7 @@ private:
     Sonar& sonar;
     RadarFSM& fsm;
     RadarInputs& inputs;
+    bool positioned;
 
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
