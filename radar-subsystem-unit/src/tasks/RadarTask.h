@@ -14,7 +14,8 @@ private:
     RadarInputs& inputs;
     bool positioned;
     static constexpr int N_SECTORS = 9;
-    static constexpr unsigned long SCAN_INTERVAL = 400;
+    static constexpr unsigned long WORKING_INTERVAL = 400;
+    static constexpr unsigned long PRE_ALARM_INTERVAL = 200;
     int currentSector;
     int direction;
     unsigned long lastMoveTime;
