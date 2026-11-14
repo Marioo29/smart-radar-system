@@ -5,6 +5,7 @@
 #include "model/RadarFSM.h"
 #include "devices/ServoMotor.h"
 #include "devices/Sonar.h"
+#include "devices/Potentiometer.h"
 
 class RadarTask : public Task {
 private:
