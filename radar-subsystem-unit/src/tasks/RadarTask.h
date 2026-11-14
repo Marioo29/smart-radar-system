@@ -22,10 +22,12 @@ private:
     unsigned long lastMoveTime;
     float distances[N_SECTORS];
     bool nearbySeen;
+    Potentiometer& potentiometer;
 
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
-              RadarFSM& fsm, RadarInputs& inputs);
+            Potentiometer& potentiometer,
+            RadarFSM& fsm, RadarInputs& inputs);
 
     void tick() override;
     float getSectorDistance(int index) const;
