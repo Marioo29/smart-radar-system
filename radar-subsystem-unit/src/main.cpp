@@ -7,6 +7,7 @@
 #include "tasks/RadarTask.h"
 #include "devices/ServoMotorImpl.h"
 #include "devices/Sonar.h"
+#include "devices/Potentiometer.h"
 
 #define START_PIN 2
 #define STOP_PIN 3
@@ -45,6 +46,8 @@ void setup() {
         25000L
     );
 
+    static Potentiometer potentiometer(A0);
+
     // tasks
     static ControlTask controlTask(
         radarFSM, radarInputs,
@@ -53,7 +56,8 @@ void setup() {
     );
 
     static RadarTask radarTask(
-        motor, sonar, radarFSM, radarInputs
+        motor, sonar, potentiometer,
+        radarFSM, radarInputs
     );
 
     // Scheduler
