@@ -1,4 +1,3 @@
-
 #include "RadarTask.h"
 #include <Arduino.h>
 
@@ -7,6 +6,9 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
     : motor(motor), sonar(sonar), fsm(fsm), inputs(inputs),
       positioned(false), currentSector(-1),
       direction(1), lastMoveTime(0) {
+    for (int i = 0; i < N_SECTORS; i++) {
+        distances[i] = NO_OBJ_DETECTED;
+    }
 }
 
 void RadarTask::tick() {
@@ -22,7 +24,7 @@ void RadarTask::tick() {
     }
 
     if (state == RadarState::ALARM) {
-        // Manual control will be added later
+        // tbc
         positioned = false;
         return;
     }
@@ -42,14 +44,14 @@ void RadarTask::tick() {
         return;
     }
 
-    // Wait before moving to the next sector
+    // Wait
     if (millis() - lastMoveTime < SCAN_INTERVAL) {
         return;
     }
 
     int nextSector = currentSector + direction;
 
-    // Reverse direction at the boundaries
+    // Reverse direction at  boundaries
     if (nextSector >= N_SECTORS || nextSector < 0) {
         direction = -direction;
         nextSector = currentSector + direction;
