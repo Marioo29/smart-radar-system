@@ -4,6 +4,7 @@
 #include "kernel/Task.h"
 #include "model/RadarFSM.h"
 #include "devices/Button.h"
+#include "devices/Light.h"
 
 class ControlTask : public Task {
 private:
@@ -14,9 +15,16 @@ private:
     Button& stopButton;
     Button& resetButton;
 
+    Light& onLed;
+    Light& alarmLed;
+
+    int blinkTicks;
+    bool alarmLedOn;
+
 public:
     ControlTask(RadarFSM& fsm, RadarInputs& inputs,
-                Button& start, Button& stop, Button& reset);
+                Button& start, Button& stop, Button& reset,
+                Light& onLed, Light& alarmLed);
 
     void tick() override;
 };
