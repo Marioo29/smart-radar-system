@@ -44,8 +44,14 @@ void RadarTask::tick() {
         return;
     }
 
-    // Wait
-    if (millis() - lastMoveTime < SCAN_INTERVAL) {
+    // select scanning interval by current state
+    unsigned long scanInterval =
+        (state == RadarState::PRE_ALARM)
+            ? PRE_ALARM_INTERVAL
+            : WORKING_INTERVAL;
+
+    // wait
+    if (millis() - lastMoveTime < scanInterval) {
         return;
     }
 
