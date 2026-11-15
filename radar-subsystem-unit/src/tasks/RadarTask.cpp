@@ -5,12 +5,14 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
                      Potentiometer& potentiometer,
                      TempSensor& tempSensor,
                      LcdDisplay& display,
+                     SerialReporter& reporter,
                      RadarFSM& fsm, RadarInputs& inputs)
     : motor(motor),
       sonar(sonar),
       potentiometer(potentiometer),
       tempSensor(tempSensor),
       display(display),
+      reporter(reporter),
       fsm(fsm),
       inputs(inputs),
       positioned(false),
@@ -23,8 +25,6 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
         distances[i] = NO_OBJ_DETECTED;
     }
 }
-
-
 
 float RadarTask::getSectorDistance(int index) const {
     if (index < 0 || index >= N_SECTORS) {
@@ -80,44 +80,49 @@ void RadarTask::tick() {
         return;
     }
 
+    // Select scanning speed
     unsigned long scanInterval =
         (state == RadarState::PRE_ALARM)
             ? PRE_ALARM_INTERVAL
             : WORKING_INTERVAL;
 
-    // wait
+    // Wait before the next measurement and movement
     if (millis() - lastMoveTime < scanInterval) {
         return;
     }
 
     // Measure distance in the current sector
     if (currentSector >= 0) {
-        // calibrate sonar by using the current temperature
+        // Calibrate the sonar
         float temperature = tempSensor.getTemperature();
         sonar.setTemperature(temperature);
 
         float distance = sonar.getDistance();
 
+        // Store measurement
         distances[currentSector] = distance;
 
-        // Update LCD with the measured sector and distance
+        // Update LCD
         display.showSector(currentSector + 1, distance);
 
+        // Send measurement to PC
+        reporter.sendSector(currentSector + 1, distance);
+
+        // Share measurement with ControlTask
         inputs.objectDetected = (distance != NO_OBJ_DETECTED);
         inputs.distance = distance;
 
-        // Check for nearby objects
+        // Track nearby objects during the sweep
         if (inputs.objectDetected && distance <= 0.40f) {
             nearbySeen = true;
         }
     }
 
-    // Calculate the next sector
+    // Calculate next sector
     int nextSector = currentSector + direction;
 
     // Reverse direction at the boundaries
     if (nextSector >= N_SECTORS || nextSector < 0) {
-
         inputs.scanCompleted = true;
         inputs.nearbyObjectSeen = nearbySeen;
 
@@ -129,7 +134,7 @@ void RadarTask::tick() {
 
     currentSector = nextSector;
 
-    // Move servo to the centre of the next sector
+    // Move servo to the next sector
     int angle = 10 + currentSector * 20;
     motor.setPosition(angle);
 
