@@ -5,6 +5,7 @@
 #include "model/RadarFSM.h"
 #include "devices/Button.h"
 #include "devices/Light.h"
+#include "communication/SerialReporter.h"
 
 class ControlTask : public Task {
 private:
@@ -20,12 +21,16 @@ private:
 
     int blinkTicks;
     bool alarmLedOn;
+    SerialReporter& reporter;
+    RadarState lastReportedState;
+    bool stateReported;
 
 public:
     ControlTask(RadarFSM& fsm, RadarInputs& inputs,
-                Button& start, Button& stop, Button& reset,
-                Light& onLed, Light& alarmLed);
-
+                Button& startButton, Button& stopButton,
+                Button& resetButton,
+                Light& onLed, Light& alarmLed,
+                SerialReporter& reporter);
     void tick() override;
 };
 
