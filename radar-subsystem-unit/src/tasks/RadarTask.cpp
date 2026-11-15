@@ -4,11 +4,13 @@
 RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
                      Potentiometer& potentiometer,
                      TempSensor& tempSensor,
+                     LcdDisplay& display,
                      RadarFSM& fsm, RadarInputs& inputs)
     : motor(motor),
       sonar(sonar),
       potentiometer(potentiometer),
       tempSensor(tempSensor),
+      display(display),
       fsm(fsm),
       inputs(inputs),
       positioned(false),
@@ -21,6 +23,7 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
         distances[i] = NO_OBJ_DETECTED;
     }
 }
+
 
 
 float RadarTask::getSectorDistance(int index) const {
@@ -96,6 +99,9 @@ void RadarTask::tick() {
         float distance = sonar.getDistance();
 
         distances[currentSector] = distance;
+
+        // Update LCD with the measured sector and distance
+        display.showSector(currentSector + 1, distance);
 
         inputs.objectDetected = (distance != NO_OBJ_DETECTED);
         inputs.distance = distance;
