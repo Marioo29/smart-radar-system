@@ -8,7 +8,7 @@ TempSensorTMP36::TempSensorTMP36(int pin)
 float TempSensorTMP36::getTemperature() {
     int value = analogRead(pin);
 
-    // Convert ADC reading to voltage (Arduino Uno, 5V reference)
+    // Convert ADC reading to voltage
     float voltage = value * 5.0f / 1023.0f;
 
     // TMP36: 500 mV at 0°C, 10 mV per °C

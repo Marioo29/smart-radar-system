@@ -3,10 +3,12 @@
 
 RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
                      Potentiometer& potentiometer,
+                     TempSensor& tempSensor,
                      RadarFSM& fsm, RadarInputs& inputs)
     : motor(motor),
       sonar(sonar),
       potentiometer(potentiometer),
+      tempSensor(tempSensor),
       fsm(fsm),
       inputs(inputs),
       positioned(false),
@@ -19,6 +21,7 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
         distances[i] = NO_OBJ_DETECTED;
     }
 }
+
 
 float RadarTask::getSectorDistance(int index) const {
     if (index < 0 || index >= N_SECTORS) {
@@ -86,6 +89,10 @@ void RadarTask::tick() {
 
     // Measure distance in the current sector
     if (currentSector >= 0) {
+        // calibrate sonar by using the current temperature
+        float temperature = tempSensor.getTemperature();
+        sonar.setTemperature(temperature);
+
         float distance = sonar.getDistance();
 
         distances[currentSector] = distance;
