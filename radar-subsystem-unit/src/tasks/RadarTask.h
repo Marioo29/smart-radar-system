@@ -11,6 +11,7 @@ class RadarTask : public Task {
 private:
     ServoMotor& motor;
     Sonar& sonar;
+    Potentiometer& potentiometer;
     RadarFSM& fsm;
     RadarInputs& inputs;
     bool positioned;
@@ -22,7 +23,6 @@ private:
     unsigned long lastMoveTime;
     float distances[N_SECTORS];
     bool nearbySeen;
-    Potentiometer& potentiometer;
 
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
