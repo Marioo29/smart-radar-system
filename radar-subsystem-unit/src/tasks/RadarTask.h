@@ -8,34 +8,41 @@
 #include "devices/Potentiometer.h"
 #include "devices/TempSensor.h"
 #include "devices/LcdDisplay.h"
+#include "communication/SerialReporter.h"
 
 class RadarTask : public Task {
 private:
+    static constexpr int N_SECTORS = 9;
+    static constexpr unsigned long WORKING_INTERVAL = 400;
+    static constexpr unsigned long PRE_ALARM_INTERVAL = 200;
+
     ServoMotor& motor;
     Sonar& sonar;
     Potentiometer& potentiometer;
     TempSensor& tempSensor;
     LcdDisplay& display;
+    SerialReporter& reporter;
     RadarFSM& fsm;
     RadarInputs& inputs;
+
     bool positioned;
-    static constexpr int N_SECTORS = 9;
-    static constexpr unsigned long WORKING_INTERVAL = 400;
-    static constexpr unsigned long PRE_ALARM_INTERVAL = 200;
     int currentSector;
     int direction;
     unsigned long lastMoveTime;
+
     float distances[N_SECTORS];
     bool nearbySeen;
 
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
-            Potentiometer& potentiometer,
-            TempSensor& tempSensor,
-            LcdDisplay& display,
-            RadarFSM& fsm, RadarInputs& inputs);
+              Potentiometer& potentiometer,
+              TempSensor& tempSensor,
+              LcdDisplay& display,
+              SerialReporter& reporter,
+              RadarFSM& fsm, RadarInputs& inputs);
 
     void tick() override;
+
     float getSectorDistance(int index) const;
 };
 
