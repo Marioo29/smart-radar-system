@@ -8,6 +8,7 @@
 #include "devices/ServoMotorImpl.h"
 #include "devices/Sonar.h"
 #include "devices/Potentiometer.h"
+#include "devices/TempSensorTMP36.h"
 
 #define START_PIN 2
 #define STOP_PIN 3
@@ -47,6 +48,7 @@ void setup() {
     );
 
     static Potentiometer potentiometer(A0);
+    static TempSensorTMP36 tempSensor(A1);
 
     // tasks
     static ControlTask controlTask(
@@ -56,7 +58,7 @@ void setup() {
     );
 
     static RadarTask radarTask(
-        motor, sonar, potentiometer,
+        motor, sonar, potentiometer, tempSensor,
         radarFSM, radarInputs
     );
 
