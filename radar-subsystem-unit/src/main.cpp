@@ -1,29 +1,38 @@
+
 #include <Arduino.h>
+
 #include "kernel/Scheduler.h"
 #include "model/RadarFSM.h"
+
 #include "tasks/ControlTask.h"
+#include "tasks/RadarTask.h"
+
 #include "devices/ButtonImpl.h"
 #include "devices/Led.h"
-#include "tasks/RadarTask.h"
 #include "devices/ServoMotorImpl.h"
 #include "devices/Sonar.h"
 #include "devices/Potentiometer.h"
 #include "devices/TempSensorTMP36.h"
 #include "devices/LcdDisplay.h"
 
+#include "communication/SerialReporter.h"
+
+// Pin configuration
 #define START_PIN 2
 #define STOP_PIN 3
 #define RESET_PIN 4
+
 #define ON_LED_PIN 5
 #define ALARM_LED_PIN 6
+
 #define SONAR_ECHO_PIN 7
 #define SONAR_TRIG_PIN 8
 #define SERVO_PIN 9
 
+// Shared components
 Scheduler scheduler;
-RadarFSM radarFSM(15.0f, 40.0f);
+RadarFSM radarFSM(0.15f, 0.40f);
 RadarInputs radarInputs;
-
 
 void setup() {
     Serial.begin(115200);
@@ -40,25 +49,32 @@ void setup() {
     onLed.switchOff();
     alarmLed.switchOff();
 
-    // Radar hw
+    // Radar hardware
     static ServoMotorImpl motor(SERVO_PIN);
+
     static Sonar sonar(
         SONAR_ECHO_PIN,
         SONAR_TRIG_PIN,
         25000L
     );
 
+    // Analog devices
     static Potentiometer potentiometer(A0);
     static TempSensorTMP36 tempSensor(A1);
 
+    // LCD display
     static LcdDisplay lcd(0x27, 16, 2);
     lcd.begin();
 
-    // tasks
+    // Serial communication
+    static SerialReporter reporter;
+
+    // Tasks
     static ControlTask controlTask(
         radarFSM, radarInputs,
         startButton, stopButton, resetButton,
-        onLed, alarmLed
+        onLed, alarmLed,
+        reporter
     );
 
     static RadarTask radarTask(
@@ -68,6 +84,7 @@ void setup() {
 
     // Scheduler
     scheduler.init(50);
+
     controlTask.init(50);
     radarTask.init(50);
 
