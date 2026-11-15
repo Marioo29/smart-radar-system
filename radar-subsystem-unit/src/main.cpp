@@ -1,4 +1,3 @@
-
 #include <Arduino.h>
 
 #include "kernel/Scheduler.h"
@@ -79,7 +78,7 @@ void setup() {
 
     static RadarTask radarTask(
         motor, sonar, potentiometer, tempSensor,
-        lcd, radarFSM, radarInputs
+        lcd, reporter, radarFSM, radarInputs
     );
 
     // Scheduler
