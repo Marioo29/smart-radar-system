@@ -9,6 +9,7 @@
 #include "devices/Sonar.h"
 #include "devices/Potentiometer.h"
 #include "devices/TempSensorTMP36.h"
+#include "devices/LcdDisplay.h"
 
 #define START_PIN 2
 #define STOP_PIN 3
@@ -50,6 +51,9 @@ void setup() {
     static Potentiometer potentiometer(A0);
     static TempSensorTMP36 tempSensor(A1);
 
+    static LcdDisplay lcd(0x27, 16, 2);
+    lcd.begin();
+
     // tasks
     static ControlTask controlTask(
         radarFSM, radarInputs,
@@ -59,7 +63,7 @@ void setup() {
 
     static RadarTask radarTask(
         motor, sonar, potentiometer, tempSensor,
-        radarFSM, radarInputs
+        lcd, radarFSM, radarInputs
     );
 
     // Scheduler
