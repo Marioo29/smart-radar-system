@@ -1,3 +1,4 @@
+package src;
 public class SerialMessageParser {
 
     public RadarMessage parse(String line) {

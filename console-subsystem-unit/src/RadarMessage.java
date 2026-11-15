@@ -1,3 +1,4 @@
+package src;
 public class RadarMessage {
 
     public enum Type {
