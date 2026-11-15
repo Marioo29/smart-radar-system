@@ -6,12 +6,14 @@
 #include "devices/ServoMotor.h"
 #include "devices/Sonar.h"
 #include "devices/Potentiometer.h"
+#include "devices/TempSensor.h"
 
 class RadarTask : public Task {
 private:
     ServoMotor& motor;
     Sonar& sonar;
     Potentiometer& potentiometer;
+    TempSensor& tempSensor;
     RadarFSM& fsm;
     RadarInputs& inputs;
     bool positioned;
@@ -27,6 +29,7 @@ private:
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
             Potentiometer& potentiometer,
+            TempSensor& tempSensor,
             RadarFSM& fsm, RadarInputs& inputs);
 
     void tick() override;
