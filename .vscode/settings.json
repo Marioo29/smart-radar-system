@@ -1,0 +1,9 @@
+{
+    "java.project.sourcePaths": [
+        "console-subsystem-unit/src"
+    ],
+    "java.project.outputPath": "console-subsystem-unit/out",
+    "java.project.referencedLibraries": [
+        "console-subsystem-unit/lib/**/*.jar"
+    ]
+}
