@@ -129,9 +129,16 @@ void RadarTask::tick() {
         const unsigned int allSectorsMask =
             (1U << N_SECTORS) - 1U;
 
+
         if (scannedSectorsMask == allSectorsMask) {
-            inputs.scanCompleted = true;
-            inputs.nearbyObjectSeen = nearbySeen;
+            if (inputs.scanCompleted) {
+                // Preserve any nearby detection in a pending scan event
+                inputs.nearbyObjectSeen =
+                    inputs.nearbyObjectSeen || nearbySeen;
+            } else {
+                inputs.scanCompleted = true;
+                inputs.nearbyObjectSeen = nearbySeen;
+            }
 
             scannedSectorsMask = 0;
             nearbySeen = false;
