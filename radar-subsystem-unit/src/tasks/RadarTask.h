@@ -33,6 +33,9 @@ private:
     float distances[N_SECTORS];
     bool nearbySeen;
 
+    // Tracks which sectors have been measured
+    unsigned int scannedSectorsMask;
+
 public:
     RadarTask(ServoMotor& motor, Sonar& sonar,
               Potentiometer& potentiometer,

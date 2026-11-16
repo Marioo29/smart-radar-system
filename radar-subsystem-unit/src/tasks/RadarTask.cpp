@@ -19,7 +19,8 @@ RadarTask::RadarTask(ServoMotor& motor, Sonar& sonar,
       currentSector(-1),
       direction(1),
       lastMoveTime(0),
-      nearbySeen(false) {
+      nearbySeen(false),
+      scannedSectorsMask(0) {
 
     for (int i = 0; i < N_SECTORS; i++) {
         distances[i] = NO_OBJ_DETECTED;
@@ -45,6 +46,7 @@ void RadarTask::tick() {
 
         positioned = false;
         nearbySeen = false;
+        scannedSectorsMask = 0;
         return;
     }
 
@@ -61,6 +63,7 @@ void RadarTask::tick() {
 
         positioned = false;
         nearbySeen = false;
+        scannedSectorsMask = 0;
         return;
     }
 
@@ -76,6 +79,7 @@ void RadarTask::tick() {
         direction = 1;
         lastMoveTime = millis();
         nearbySeen = false;
+        scannedSectorsMask = 0;
         positioned = true;
         return;
     }
@@ -86,35 +90,42 @@ void RadarTask::tick() {
             ? PRE_ALARM_INTERVAL
             : WORKING_INTERVAL;
 
-    // Wait before the next measurement and movement
     if (millis() - lastMoveTime < scanInterval) {
         return;
     }
 
     // Measure distance in the current sector
     if (currentSector >= 0) {
-        // Calibrate the sonar
         float temperature = tempSensor.getTemperature();
         sonar.setTemperature(temperature);
 
         float distance = sonar.getDistance();
 
-        // Store measurement
         distances[currentSector] = distance;
 
-        // Update LCD
         display.showSector(currentSector + 1, distance);
-
-        // Send measurement to PC
         reporter.sendSector(currentSector + 1, distance);
 
-        // Share measurement with ControlTask
         inputs.objectDetected = (distance != NO_OBJ_DETECTED);
         inputs.distance = distance;
 
-        // Track nearby objects during the sweep
         if (inputs.objectDetected && distance <= 0.40f) {
             nearbySeen = true;
+        }
+
+        // Mark current sector as measured
+        scannedSectorsMask |= (1U << currentSector);
+
+        // All nine sectors must have been measured
+        const unsigned int allSectorsMask =
+            (1U << N_SECTORS) - 1U;
+
+        if (scannedSectorsMask == allSectorsMask) {
+            inputs.scanCompleted = true;
+            inputs.nearbyObjectSeen = nearbySeen;
+
+            scannedSectorsMask = 0;
+            nearbySeen = false;
         }
     }
 
@@ -123,18 +134,13 @@ void RadarTask::tick() {
 
     // Reverse direction at the boundaries
     if (nextSector >= N_SECTORS || nextSector < 0) {
-        inputs.scanCompleted = true;
-        inputs.nearbyObjectSeen = nearbySeen;
-
-        nearbySeen = false;
-
         direction = -direction;
         nextSector = currentSector + direction;
     }
 
     currentSector = nextSector;
 
-    // Move servo to the next sector
+    // Move servo to next sector
     int angle = 10 + currentSector * 20;
     motor.setPosition(angle);
 
