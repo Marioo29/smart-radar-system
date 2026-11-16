@@ -1,6 +1,7 @@
 import esiot.serial.SerialCommChannel;
 import jssc.SerialPortList;
 import java.util.Scanner;
+import java.util.Locale;
 
 public class Main {
 
@@ -22,8 +23,7 @@ public class Main {
                 System.out.println(" - " + port);
             }
 
-            System.out.println();
-            System.out.println("Usage:");
+            System.out.println("\nUsage:");
             System.out.println("  java Main COM3");
             System.out.println("  java Main --manual");
             return;
@@ -39,11 +39,11 @@ public class Main {
     private static void runSerialMode(String portName) {
         SerialCommChannel channel = null;
         SerialMessageParser parser = new SerialMessageParser();
+        RadarConsoleModel model = new RadarConsoleModel();
 
         try {
             channel = new SerialCommChannel(portName, BAUD_RATE);
 
-            // Close the serial port when the application exits
             final SerialCommChannel connection = channel;
             Runtime.getRuntime().addShutdownHook(
                 new Thread(connection::close)
@@ -58,7 +58,10 @@ public class Main {
 
                 try {
                     RadarMessage message = parser.parse(line);
-                    displayMessage(message);
+
+                    model.update(message);
+                    displayRadar(model);
+
                 } catch (IllegalArgumentException e) {
                     System.out.println(
                         "Invalid message: " + line
@@ -83,6 +86,8 @@ public class Main {
 
     private static void runManualMode() {
         SerialMessageParser parser = new SerialMessageParser();
+        RadarConsoleModel model = new RadarConsoleModel();
+
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("Manual mode");
@@ -97,7 +102,10 @@ public class Main {
 
             try {
                 RadarMessage message = parser.parse(line);
-                displayMessage(message);
+
+                model.update(message);
+                displayRadar(model);
+
             } catch (IllegalArgumentException e) {
                 System.out.println(
                     "Invalid message: " + e.getMessage()
@@ -108,18 +116,36 @@ public class Main {
         scanner.close();
     }
 
-    private static void displayMessage(RadarMessage message) {
-        if (message.getType() == RadarMessage.Type.STATE) {
-            System.out.println(
-                "[STATE] " + message.getState()
-            );
-        } else {
-            System.out.println(
-                "[SECTOR " + message.getSector() + "] "
-                + (message.getDistance() < 0
-                    ? "No object"
-                    : message.getDistance() + " m")
-            );
+    private static void displayRadar(RadarConsoleModel model) {
+        System.out.println();
+        System.out.println("=== RADAR STATUS ===");
+        System.out.println("State: " + model.getState());
+        System.out.println("--------------------");
+
+        for (int sector = 1;
+             sector <= RadarConsoleModel.N_SECTORS;
+             sector++) {
+
+            System.out.print("Sector " + sector + ": ");
+
+            if (!model.hasMeasurement(sector)) {
+                System.out.println("Waiting...");
+                continue;
+            }
+
+            float distance = model.getDistance(sector);
+
+            if (distance < 0) {
+                System.out.println("No object");
+            } else {
+                System.out.printf(
+                    Locale.US,
+                    "%.1f cm%n",
+                    distance * 100.0f
+                );
+            }
         }
+
+        System.out.println("====================");
     }
 }
