@@ -106,11 +106,20 @@ void RadarTask::tick() {
         display.showSector(currentSector + 1, distance);
         reporter.sendSector(currentSector + 1, distance);
 
-        inputs.objectDetected = (distance != NO_OBJ_DETECTED);
-        inputs.distance = distance;
 
-        if (inputs.objectDetected && distance <= 0.40f) {
-            nearbySeen = true;
+        bool detected = (distance != NO_OBJ_DETECTED);
+
+        if (detected) {
+            // Keep the closest detection until ControlTask processes it
+            if (!inputs.objectDetected || distance < inputs.distance) {
+                inputs.distance = distance;
+            }
+
+            inputs.objectDetected = true;
+
+            if (distance <= 0.40f) {
+                nearbySeen = true;
+            }
         }
 
         // Mark current sector as measured
