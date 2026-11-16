@@ -27,7 +27,8 @@ ControlTask::ControlTask(
 
 void ControlTask::tick() {
     // Read buttons
-    inputs.startPressed = startButton.isPressed();
+    inputs.startPressed =
+        inputs.startPressed || startButton.isPressed();
     inputs.stopPressed = stopButton.isPressed();
     inputs.resetPressed = resetButton.isPressed();
 
