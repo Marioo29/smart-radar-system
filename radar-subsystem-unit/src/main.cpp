@@ -1,3 +1,4 @@
+
 #include <Arduino.h>
 
 #include "kernel/Scheduler.h"
@@ -15,6 +16,7 @@
 #include "devices/LcdDisplay.h"
 
 #include "communication/SerialReporter.h"
+#include "power/IdleSleep.h"
 
 // Pin configuration
 #define START_PIN 2
@@ -32,6 +34,7 @@
 Scheduler scheduler;
 RadarFSM radarFSM(0.15f, 0.40f);
 RadarInputs radarInputs;
+IdleSleep idleSleep;
 
 void setup() {
     Serial.begin(115200);
@@ -61,7 +64,7 @@ void setup() {
     static Potentiometer potentiometer(A0);
     static TempSensorTMP36 tempSensor(A1);
 
-    // LCD display
+    // LCD
     static LcdDisplay lcd(0x27, 16, 2);
     lcd.begin();
 
@@ -93,4 +96,14 @@ void setup() {
 
 void loop() {
     scheduler.schedule();
+
+    if (radarFSM.getState() == RadarState::IDLE) {
+        // Complete pending serial transmissions before sleeping
+        Serial.flush();
+
+        // Sleep until START wakes the microcontroller
+        if (idleSleep.waitForStart()) {
+            radarInputs.startPressed = true;
+        }
+    }
 }
