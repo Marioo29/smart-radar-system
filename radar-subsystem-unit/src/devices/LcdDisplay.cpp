@@ -4,17 +4,38 @@ LcdDisplay::LcdDisplay(uint8_t address,
                        uint8_t columns,
                        uint8_t rows)
     : lcd(address, columns, rows),
-      columns(columns) {
+      columns(columns),
+      enabled(false) {
 }
 
 void LcdDisplay::begin() {
     lcd.init();
     lcd.backlight();
     lcd.clear();
+    enabled = true;
+}
+
+void LcdDisplay::setEnabled(bool value) {
+    if (enabled == value) {
+        return;
+    }
+
+    if (value) {
+        lcd.display();
+        lcd.backlight();
+    } else {
+        lcd.noBacklight();
+        lcd.noDisplay();
+    }
+
+    enabled = value;
 }
 
 void LcdDisplay::showSector(int sector, float distance) {
-    // First row: sector number
+    if (!enabled) {
+        return;
+    }
+
     lcd.setCursor(0, 0);
     for (int i = 0; i < columns; i++) {
         lcd.print(' ');
@@ -24,7 +45,6 @@ void LcdDisplay::showSector(int sector, float distance) {
     lcd.print("Sector: ");
     lcd.print(sector);
 
-    // Second row: object detection
     lcd.setCursor(0, 1);
     for (int i = 0; i < columns; i++) {
         lcd.print(' ');

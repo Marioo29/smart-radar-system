@@ -38,6 +38,9 @@ float RadarTask::getSectorDistance(int index) const {
 void RadarTask::tick() {
     RadarState state = fsm.getState();
 
+    // Turn off the LCD while the radar is idle
+    display.setEnabled(state != RadarState::IDLE);
+
     // IDLE: disable the servo
     if (state == RadarState::IDLE) {
         if (motor.isOn()) {
